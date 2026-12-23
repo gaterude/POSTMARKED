@@ -1,0 +1,12 @@
+node_modules/
+.env
+.env.*
+!.env.example
+coverage/
+.DS_Store
+
+# Generated Prisma client
+src/generated/prisma/
+
+# Local audit reports
+audit-*.json

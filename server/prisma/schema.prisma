@@ -1,0 +1,87 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum PostcardStatus {
+  DRAFT
+  SENT
+  REVOKED
+}
+
+model User {
+  id                String              @id @default(cuid())
+  email             String              @unique @db.VarChar(254)
+  displayName       String              @db.VarChar(80)
+  passwordHash      String
+  emailVerifiedAt   DateTime?
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+  postcards         Postcard[]          @relation("PostcardSender")
+  mailboxSaves      MailboxSave[]
+  verificationTokens VerificationToken[]
+}
+
+model Postcard {
+  id                 String            @id @default(cuid())
+  senderId           String
+  sender             User              @relation("PostcardSender", fields: [senderId], references: [id], onDelete: Cascade)
+  recipientEmail     String            @db.VarChar(254)
+  recipientName      String?           @db.VarChar(80)
+  senderDisplayName  String            @db.VarChar(80)
+  title              String            @db.VarChar(100)
+  message            String            @db.VarChar(3000)
+  theme              String            @default("paper") @db.VarChar(30)
+  status             PostcardStatus    @default(DRAFT)
+  sentAt             DateTime?
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+  deliveryTokens     DeliveryToken[]
+  mailboxSaves       MailboxSave[]
+
+  @@index([senderId, createdAt])
+  @@index([recipientEmail, sentAt])
+}
+
+model DeliveryToken {
+  id          String    @id @default(cuid())
+  postcardId  String
+  postcard    Postcard  @relation(fields: [postcardId], references: [id], onDelete: Cascade)
+  tokenHash   String    @unique
+  expiresAt   DateTime
+  revokedAt   DateTime?
+  openedAt    DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([postcardId])
+  @@index([expiresAt])
+}
+
+model MailboxSave {
+  id          String    @id @default(cuid())
+  userId      String
+  postcardId  String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  postcard    Postcard  @relation(fields: [postcardId], references: [id], onDelete: Cascade)
+  savedAt     DateTime  @default(now())
+
+  @@unique([userId, postcardId])
+  @@index([userId, savedAt])
+}
+
+model VerificationToken {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash   String    @unique
+  expiresAt   DateTime
+  usedAt      DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}

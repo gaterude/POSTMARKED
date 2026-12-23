@@ -1,0 +1,21 @@
+POSTMARKED BACKEND PACKAGE
+
+This archive adds a self-contained `server/` directory.
+
+Main structure:
+- src/app.js                  Express app, middleware, routes
+- src/server.js               HTTP startup and graceful shutdown
+- src/config/                 environment validation and Prisma client
+- src/controllers/            authentication and postcard actions
+- src/middleware/             authentication, origin and error handling
+- src/routes/                 API route definitions
+- src/services/               Resend email service
+- src/utils/                  token and async/error helpers
+- src/validators/             Zod request validation
+- prisma/schema.prisma        database model
+- prisma/migrations/          initial SQL migration
+- tests/                      initial automated unit tests
+- docker-compose.yml           local PostgreSQL service
+- .env.example                 safe configuration template
+
+No existing frontend files are included or replaced.
